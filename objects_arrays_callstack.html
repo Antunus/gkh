@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Objects, Arrays & Call Stack</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #4a5568;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+        }
+        
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            margin: 15px 0;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result {
+            background: #e6fffa;
+            border: 2px solid #38b2ac;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .code-display {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 15px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .call-stack-visual {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        
+        .stack-frame {
+            background: #2d3748;
+            border: 2px solid #4a5568;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .object-display {
+            background: #f0fff4;
+            border: 2px solid #38a169;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .array-display {
+            background: #fef5e7;
+            border: 2px solid #ed8936;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .key-value {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ Object Data Structure, Arrays & Call Stack</h1>
+        
+        <!-- Objects Section -->
+        <div class="section">
+            <h2>🎯 Object Data Structures</h2>
+            <p>Create and manipulate JavaScript objects with different property access methods:</p>
+            
+            <div class="grid">
+                <div>
+                    <h3>Create New Object</h3>
+                    <div class="input-group">
+                        <label>Object Name:</label>
+                        <input type="text" id="objectName" placeholder="student" value="student">
+                    </div>
+                    <div class="input-group">
+                        <label>Properties (JSON format):</label>
+                        <textarea id="objectProps" rows="6" placeholder='{"name": "John", "age": 20, "grade": "A"}'>{"name": "John Doe", "age": 20, "grade": "A", "subjects": ["Math", "Science", "History"], "address": {"street": "123 Main St", "city": "Anytown"}}</textarea>
+                    </div>
+                    <button onclick="createObject()">Create Object</button>
+                    <button onclick="showObjectMethods()">Show Access Methods</button>
+                </div>
+                
+                <div>
+                    <h3>Object Operations</h3>
+                    <div class="input-group">
+                        <label>Select Object:</label>
+                        <select id="objectSelect">
+                            <option value="">Select an object...</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Property Key:</label>
+                        <input type="text" id="propertyKey" placeholder="name">
+                    </div>
+                    <button onclick="accessProperty()">Access Property</button>
+                    <button onclick="showAllKeys()">Show All Keys</button>
+                    <button onclick="showObjectValues()">Show All Values</button>
+                    <button onclick="displayObject()">Display Object</button>
+                </div>
+            </div>
+            
+            <div id="objectResults" class="result" style="display: none;"></div>
+            <div id="objectCode" class="code-display" style="display: none;"></div>
+        </div>
+        
+        <!-- Arrays Section -->
+        <div class="section">
+            <h2>📊 Array Operations</h2>
+            <p>Work with arrays using index access, join(), pop(), and other array methods:</p>
+            
+            <div class="grid">
+                <div>
+                    <h3>Create Array</h3>
+                    <div class="input-group">
+                        <label>Array Name:</label>
+                        <input type="text" id="arrayName" placeholder="fruits" value="fruits">
+                    </div>
+                    <div class="input-group">
+                        <label>Array Elements (comma-separated):</label>
+                        <input type="text" id="arrayElements" placeholder="apple, banana, orange" value="apple, banana, orange, grape, mango">
+                    </div>
+                    <button onclick="createArray()">Create Array</button>
+                    <button onclick="showArrayMethods()">Show Array Methods</button>
+                </div>
+                
+                <div>
+                    <h3>Array Operations</h3>
+                    <div class="input-group">
+                        <label>Select Array:</label>
+                        <select id="arraySelect">
+                            <option value="">Select an array...</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Index (for access):</label>
+                        <input type="number" id="arrayIndex" placeholder="0" value="0">
+                    </div>
+                    <button onclick="accessByIndex()">Access by Index</button>
+                    <button onclick="joinArray()">Join Array</button>
+                    <button onclick="popArray()">Pop Element</button>
+                    <button onclick="displayArray()">Display Whole Array</button>
+                </div>
+            </div>
+            
+            <div id="arrayResults" class="result" style="display: none;"></div>
+            <div id="arrayCode" class="code-display" style="display: none;"></div>
+        </div>
+        
+        <!-- Call Stack Section -->
+        <div class="section">
+            <h2>📚 Call Stack Visualization</h2>
+            <p>Understand how JavaScript executes functions and manages the call stack:</p>
+            
+            <div class="grid">
+                <div>
+                    <h3>Function Execution</h3>
+                    <button onclick="demonstrateSimpleStack()">Simple Function Calls</button>
+                    <button onclick="demonstrateRecursion()">Recursive Function</button>
+                    <button onclick="demonstrateNestedCalls()">Nested Function Calls</button>
+                    <button onclick="clearCallStack()">Clear Stack</button>
+                </div>
+                
+                <div>
+                    <h3>Custom Function</h3>
+                    <div class="input-group">
+                        <label>Number for Factorial:</label>
+                        <input type="number" id="factorialNum" placeholder="5" value="5" min="1" max="10">
+                    </div>
+                    <button onclick="demonstrateFactorial()">Calculate Factorial</button>
+                    <button onclick="showCallStackCode()">Show Call Stack Code</button>
+                </div>
+            </div>
+            
+            <div id="callStackVisual" class="call-stack-visual" style="display: none;">
+                <h4>📚 Call Stack (Top to Bottom):</h4>
+                <div id="stackFrames"></div>
+            </div>
+            
+            <div id="callStackResults" class="result" style="display: none;"></div>
+            <div id="callStackCode" class="code-display" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global storage for objects and arrays
+        let objectStorage = {};
+        let arrayStorage = {};
+        let callStackLog = [];
+        
+        // ===== OBJECT OPERATIONS =====
+        
+        function createObject() {
+            const name = document.getElementById('objectName').value.trim();
+            const propsText = document.getElementById('objectProps').value.trim();
+            
+            if (!name) {
+                alert('Please enter an object name.');
+                return;
+            }
+            
+            try {
+                const properties = JSON.parse(propsText);
+                objectStorage[name] = properties;
+                
+                // Update object selector
+                updateObjectSelect();
+                
+                const result = `✅ Object "${name}" created successfully!
+
+Object Structure:
+${JSON.stringify(properties, null, 2)}
+
+Access Methods Available:
+• Dot notation: ${name}.property
+• Bracket notation: ${name}['property']
+• Object.keys(): Get all property names
+• Object.values(): Get all property values`;
+                
+                showResult('objectResults', result);
+                
+            } catch (error) {
+                alert('Invalid JSON format. Please check your properties syntax.');
+            }
+        }
+        
+        function updateObjectSelect() {
+            const select = document.getElementById('objectSelect');
+            select.innerHTML = '<option value="">Select an object...</option>';
+            
+            Object.keys(objectStorage).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+        
+        function accessProperty() {
+            const objectName = document.getElementById('objectSelect').value;
+            const propertyKey = document.getElementById('propertyKey').value.trim();
+            
+            if (!objectName || !propertyKey) {
+                alert('Please select an object and enter a property key.');
+                return;
+            }
+            
+            const obj = objectStorage[objectName];
+            const value = obj[propertyKey];
+            
+            const result = `🔍 Property Access Results:
+
+Object: ${objectName}
+Property: "${propertyKey}"
+Value: ${JSON.stringify(value, null, 2)}
+Type: ${typeof value}
+
+Access Methods:
+• Dot notation: ${objectName}.${propertyKey}
+• Bracket notation: ${objectName}['${propertyKey}']
+
+${value === undefined ? '⚠️  Property does not exist!' : '✅ Property found!'}`;
+            
+            showResult('objectResults', result);
+        }
+        
+        function showAllKeys() {
+            const objectName = document.getElementById('objectSelect').value;
+            
+            if (!objectName) {
+                alert('Please select an object.');
+                return;
+            }
+            
+            const obj = objectStorage[objectName];
+            const keys = Object.keys(obj);
+            
+            const result = `🔑 All Keys in "${objectName}":
+
+Keys Array: [${keys.map(k => `"${k}"`).join(', ')}]
+Total Properties: ${keys.length}
+
+Key Details:
+${keys.map((key, index) => `${index + 1}. "${key}" → ${typeof obj[key]}`).join('\n')}`;
+            
+            showResult('objectResults', result);
+        }
+        
+        function showObjectValues() {
+            const objectName = document.getElementById('objectSelect').value;
+            
+            if (!objectName) {
+                alert('Please select an object.');
+                return;
+            }
+            
+            const obj = objectStorage[objectName];
+            const values = Object.values(obj);
+            
+            const result = `💎 All Values in "${objectName}":
+
+Values Array:
+${values.map((value, index) => `${index}: ${JSON.stringify(value)}`).join('\n')}
+
+Total Values: ${values.length}`;
+            
+            showResult('objectResults', result);
+        }
+        
+        function displayObject() {
+            const objectName = document.getElementById('objectSelect').value;
+            
+            if (!objectName) {
+                alert('Please select an object.');
+                return;
+            }
+            
+            const obj = objectStorage[objectName];
+            
+            const result = `📋 Complete Object Display - "${objectName}":
+
+JSON Format:
+${JSON.stringify(obj, null, 2)}
+
+Key-Value Pairs:
+${Object.entries(obj).map(([key, value]) => `• ${key}: ${JSON.stringify(value)}`).join('\n')}`;
+            
+            showResult('objectResults', result);
+        }
+        
+        function showObjectMethods() {
+            const code = `
+// ===== OBJECT CREATION AND ACCESS METHODS =====
+
+// 1. Object Creation Methods
+const student = {
+    name: "John Doe",
+    age: 20,
+    grade: "A",
+    subjects: ["Math", "Science", "History"]
+};
+
+// 2. Property Access Methods
+
+// Dot Notation (when you know the property name)
+console.log(student.name);        // "John Doe"
+console.log(student.age);         // 20
+
+// Bracket Notation (dynamic property access)
+console.log(student["name"]);     // "John Doe"
+console.log(student["age"]);      // 20
+
+// Dynamic property access
+const propertyName = "grade";
+console.log(student[propertyName]); // "A"
+
+// 3. Object Methods for Analysis
+
+// Get all keys
+const keys = Object.keys(student);
+console.log(keys); // ["name", "age", "grade", "subjects"]
+
+// Get all values
+const values = Object.values(student);
+console.log(values); // ["John Doe", 20, "A", ["Math", "Science", "History"]]
+
+// Get key-value pairs
+const entries = Object.entries(student);
+console.log(entries); // [["name", "John Doe"], ["age", 20], ...]
+
+// 4. Property Existence Check
+console.log("name" in student);           // true
+console.log(student.hasOwnProperty("age")); // true
+
+// 5. Adding/Modifying Properties
+student.email = "john@example.com";       // Add new property
+student["phone"] = "123-456-7890";        // Add using bracket notation
+student.age = 21;                         // Modify existing property
+            `;
+            
+            document.getElementById('objectCode').textContent = code;
+            document.getElementById('objectCode').style.display = 'block';
+        }
+        
+        // ===== ARRAY OPERATIONS =====
+        
+        function createArray() {
+            const name = document.getElementById('arrayName').value.trim();
+            const elementsText = document.getElementById('arrayElements').value.trim();
+            
+            if (!name) {
+                alert('Please enter an array name.');
+                return;
+            }
+            
+            const elements = elementsText.split(',').map(item => item.trim());
+            arrayStorage[name] = elements;
+            
+            // Update array selector
+            updateArraySelect();
+            
+            const result = `✅ Array "${name}" created successfully!
+
+Array Contents: [${elements.map(e => `"${e}"`).join(', ')}]
+Length: ${elements.length}
+Indices: 0 to ${elements.length - 1}
+
+Available Operations:
+• Index access: ${name}[index]
+• join(): Convert to string
+• pop(): Remove last element
+• push(): Add element to end`;
+            
+            showResult('arrayResults', result);
+        }
+        
+        function updateArraySelect() {
+            const select = document.getElementById('arraySelect');
+            select.innerHTML = '<option value="">Select an array...</option>';
+            
+            Object.keys(arrayStorage).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+        }
+        
+        function accessByIndex() {
+            const arrayName = document.getElementById('arraySelect').value;
+            const index = parseInt(document.getElementById('arrayIndex').value);
+            
+            if (!arrayName) {
+                alert('Please select an array.');
+                return;
+            }
+            
+            if (isNaN(index)) {
+                alert('Please enter a valid index number.');
+                return;
+            }
+            
+            const arr = arrayStorage[arrayName];
+            const value = arr[index];
+            
+            const result = `🎯 Index Access Result:
+
+Array: ${arrayName}
+Index: ${index}
+Value: "${value}"
+Type: ${typeof value}
+
+Array Info:
+• Length: ${arr.length}
+• Valid Indices: 0 to ${arr.length - 1}
+• ${index < 0 || index >= arr.length ? '❌ Index out of bounds!' : '✅ Valid index!'}
+
+Current Array: [${arr.map(e => `"${e}"`).join(', ')}]`;
+            
+            showResult('arrayResults', result);
+        }
+        
+        function joinArray() {
+            const arrayName = document.getElementById('arraySelect').value;
+            
+            if (!arrayName) {
+                alert('Please select an array.');
+                return;
+            }
+            
+            const arr = arrayStorage[arrayName];
+            const joined = arr.join();
+            const joinedCustom = arr.join(' | ');
+            const joinedSpaces = arr.join(' ');
+            
+            const result = `🔗 Array Join Results:
+
+Array: ${arrayName}
+Original: [${arr.map(e => `"${e}"`).join(', ')}]
+
+Join Methods:
+• Default join(): "${joined}"
+• Custom join(' | '): "${joinedCustom}"
+• Space join(' '): "${joinedSpaces}"
+
+The join() method creates a string by concatenating all array elements.`;
+            
+            showResult('arrayResults', result);
+        }
+        
+        function popArray() {
+            const arrayName = document.getElementById('arraySelect').value;
+            
+            if (!arrayName) {
+                alert('Please select an array.');
+                return;
+            }
+            
+            const arr = arrayStorage[arrayName];
+            const originalLength = arr.length;
+            const poppedElement = arr.pop();
+            
+            const result = `📤 Pop Operation Results:
+
+Array: ${arrayName}
+Popped Element: "${poppedElement}"
+Original Length: ${originalLength}
+New Length: ${arr.length}
+
+Before Pop: [${[...arr, poppedElement].map(e => `"${e}"`).join(', ')}]
+After Pop:  [${arr.map(e => `"${e}"`).join(', ')}]
+
+The pop() method removes and returns the last element.`;
+            
+            showResult('arrayResults', result);
+        }
+        
+        function displayArray() {
+            const arrayName = document.getElementById('arraySelect').value;
+            
+            if (!arrayName) {
+                alert('Please select an array.');
+                return;
+            }
+            
+            const arr = arrayStorage[arrayName];
+            
+            const result = `📋 Complete Array Display - "${arrayName}":
+
+Array: [${arr.map(e => `"${e}"`).join(', ')}]
+Length: ${arr.length}
+
+Index-Value Mapping:
+${arr.map((value, index) => `[${index}] → "${value}"`).join('\n')}
+
+Array Methods Available:
+• Length: ${arrayName}.length
+• Access: ${arrayName}[index]
+• Join: ${arrayName}.join()
+• Pop: ${arrayName}.pop()
+• Push: ${arrayName}.push(item)`;
+            
+            showResult('arrayResults', result);
+        }
+        
+        function showArrayMethods() {
+            const code = `
+// ===== ARRAY CREATION AND MANIPULATION =====
+
+// 1. Array Creation
+const fruits = ["apple", "banana", "orange", "grape"];
+const numbers = [1, 2, 3, 4, 5];
+const mixed = ["hello", 42, true, null];
+
+// 2. Index Access
+console.log(fruits[0]);     // "apple" (first element)
+console.log(fruits[1]);     // "banana" (second element)
+console.log(fruits[-1]);    // undefined (negative indices don't work)
+console.log(fruits[10]);    // undefined (index out of bounds)
+
+// 3. Array Properties
+console.log(fruits.length); // 4
+
+// 4. Join Method - Convert array to string
+console.log(fruits.join());        // "apple,banana,orange,grape"
+console.log(fruits.join(" | "));   // "apple | banana | orange | grape"
+console.log(fruits.join(""));      // "applebananaorangegrape"
+
+// 5. Pop Method - Remove and return last element
+const lastFruit = fruits.pop();    // Returns "grape"
+console.log(lastFruit);            // "grape"
+console.log(fruits);               // ["apple", "banana", "orange"]
+
+// 6. Other Useful Array Methods
+fruits.push("mango");              // Add to end
+console.log(fruits);               // ["apple", "banana", "orange", "mango"]
+
+fruits.unshift("kiwi");            // Add to beginning
+console.log(fruits);               // ["kiwi", "apple", "banana", "orange", "mango"]
+
+const firstFruit = fruits.shift(); // Remove first element
+console.log(firstFruit);           // "kiwi"
+
+// 7. Array Iteration
+fruits.forEach((fruit, index) => {
+    console.log(\`Index \${index}: \${fruit}\`);
+});
+            `;
+            
+            document.getElementById('arrayCode').textContent = code;
+            document.getElementById('arrayCode').style.display = 'block';
+        }
+        
+        // ===== CALL STACK DEMONSTRATION =====
+        
+        function clearCallStack() {
+            document.getElementById('stackFrames').innerHTML = '';
+            document.getElementById('callStackVisual').style.display = 'none';
+            callStackLog = [];
+        }
+        
+        function addStackFrame(functionName, parameters = '', description = '') {
+            const stackFrames = document.getElementById('stackFrames');
+            const frame = document.createElement('div');
+            frame.className = 'stack-frame';
+            frame.innerHTML = `
+                <strong>📞 ${functionName}(${parameters})</strong>
+                ${description ? `<br><small>${description}</small>` : ''}
+                <small style="opacity: 0.7;"><br>Stack Level: ${callStackLog.length + 1}</small>
+            `;
+            
+            stackFrames.insertBefore(frame, stackFrames.firstChild);
+            callStackLog.push({functionName, parameters, description});
+            
+            document.getElementById('callStackVisual').style.display = 'block';
+            
+            return frame;
+        }
+        
+        function removeStackFrame() {
+            const stackFrames = document.getElementById('stackFrames');
+            if (stackFrames.firstChild) {
+                stackFrames.removeChild(stackFrames.firstChild);
+                callStackLog.pop();
+            }
+        }
+        
+        function demonstrateSimpleStack() {
+            clearCallStack();
+            
+            // Simulate function calls with delays
+            setTimeout(() => {
+                addStackFrame('main', '', 'Program entry point');
+                
+                setTimeout(() => {
+                    addStackFrame('functionA', '', 'First function called');
+                    
+                    setTimeout(() => {
+                        addStackFrame('functionB', '', 'Second function called');
+                        
+                        setTimeout(() => {
+                            removeStackFrame(); // functionB returns
+                            
+                            setTimeout(() => {
+                                removeStackFrame(); // functionA returns
+                                
+                                setTimeout(() => {
+                                    removeStackFrame(); // main returns
+                                }, 1000);
+                            }, 1000);
+                        }, 1000);
+                    }, 1000);
+                }, 1000);
+            }, 100);
+            
+            const result = `🔄 Simple Function Call Stack Demo:
+
+Execution Order:
+1. main() - Program starts
+2. functionA() - Called from main
+3. functionB() - Called from functionA
+4. functionB() returns
+5. functionA() returns  
+6. main() returns - Program ends
+
+The call stack grows as functions are called and shrinks as they return.`;
+            
+            showResult('callStackResults', result);
+        }
+        
+        function demonstrateRecursion() {
+            clearCallStack();
+            
+            function simulateCountdown(n) {
+                addStackFrame('countdown', n.toString(), `Counting down from ${n}`);
+                
+                if (n <= 0) {
+                    setTimeout(() => {
+                        // Start removing frames
+                        let removeCount = callStackLog.length;
+                        const removeFrames = () => {
+                            if (removeCount > 0) {
+                                removeStackFrame();
+                                removeCount--;
+                                setTimeout(removeFrames, 500);
+                            }
+                        };
+                        removeFrames();
+                    }, 1000);
+                    return;
+                }
+                
+                setTimeout(() => {
+                    simulateCountdown(n - 1);
+                }, 1000);
+            }
+            
+            simulateCountdown(3);
+            
+            const result = `♻️ Recursive Function Call Stack Demo:
+
+Function: countdown(n)
+- If n <= 0, return (base case)
+- Otherwise, call countdown(n-1)
+
+Stack Growth:
+countdown(3) → countdown(2) → countdown(1) → countdown(0)
+
+Each recursive call adds a new frame to the stack.
+When base case is reached, all frames return in reverse order.`;
+            
+            showResult('callStackResults', result);
+        }
+        
+        function demonstrateNestedCalls() {
+            clearCallStack();
+            
+            setTimeout(() => {
+                addStackFrame('processData', 'userData', 'Main processing function');
+                
+                setTimeout(() => {
+                    addStackFrame('validateInput', 'userData', 'Input validation');
+                    
+                    setTimeout(() => {
+                        addStackFrame('checkRequired', 'fields', 'Check required fields');
+                        setTimeout(() => removeStackFrame(), 800);
+                        
+                        setTimeout(() => {
+                            addStackFrame('sanitizeData', 'rawData', 'Clean input data');
+                            setTimeout(() => removeStackFrame(), 800);
+                            
+                            setTimeout(() => {
+                                removeStackFrame(); // validateInput returns
+                                
+                                setTimeout(() => {
+                                    addStackFrame('saveToDatabase', 'cleanData', 'Save processed data');
+                                    
+                                    setTimeout(() => {
+                                        addStackFrame('executeQuery', 'sql', 'Execute SQL query');
+                                        setTimeout(() => removeStackFrame(), 800);
+                                        
+                                        setTimeout(() => {
+                                            removeStackFrame(); // saveToDatabase returns
+                                            removeStackFrame(); // processData returns
+                                        }, 800);
+                                    }, 800);
+                                }, 800);
+                            }, 800);
+                        }, 1200);
+                    }, 800);
+                }, 500);
+            }, 100);
+            
+            const result = `🏗️ Nested Function Calls Demo:
+
+Real-world scenario: Data processing pipeline
+1. processData() - Main function
+2. validateInput() - Validate user input
+3. checkRequired() - Check required fields
+4. sanitizeData() - Clean the data
+5. saveToDatabase() - Save to database
+6. executeQuery() - Execute SQL query
+
+Functions call other functions, creating a nested call stack.`;
+            
+            showResult('callStackResults', result);
+        }
+        
+        function demonstrateFactorial() {
+            const num = parseInt(document.getElementById('factorialNum').value);
+            
+            if (isNaN(num) || num < 1 || num > 10) {
+                alert('Please enter a number between 1 and 10.');
+                return;
+            }
+            
+            clearCallStack();
+            
+            function simulateFactorial(n, delay = 0) {
+                setTimeout(() => {
+                    addStackFrame('factorial', n.toString(), `Calculate ${n}!`);
+                    
+                    if (n <= 1) {
+                        setTimeout(() => {
+                            // Start returning values
+                            let current = 1;
+                
